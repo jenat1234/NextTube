@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,6 +57,7 @@ fun HomeScreen(
     onRequestPermission: () -> Unit,
     onOpenFilePicker: () -> Unit,
     onOpenSearch: () -> Unit,
+    onRefresh: () -> Unit = {},
     onPlayVideo: (List<VideoItem>, Int) -> Unit,
     onToggleFavorite: (VideoItem) -> Unit,
     onAddToPlaylist: (VideoItem) -> Unit,
@@ -121,6 +123,9 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onRefresh) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh videos")
+                    }
                     IconButton(onClick = onOpenFilePicker) {
                         Icon(Icons.Default.FolderOpen, contentDescription = "Open external video")
                     }

@@ -4,7 +4,6 @@ import android.content.ContentUris
 import android.content.Context
 import android.database.ContentObserver
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -18,38 +17,24 @@ import kotlinx.coroutines.withContext
 
 class MediaStoreVideoDataSource(private val context: Context) {
 
-    fun observeDeviceVideos(): Flow<List<VideoItem>> = callbackFlow {
+    fun observeMediaStoreChanges(): Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
                 trySend(Unit)
             }
         }
-        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-        } else {
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        }
+        val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
         context.contentResolver.registerContentObserver(collection, true, observer)
         trySend(Unit)
 
         awaitClose {
             context.contentResolver.unregisterContentObserver(observer)
         }
-    }.let { trigger ->
-        kotlinx.coroutines.flow.flow {
-            trigger.collect {
-                emit(queryVideos())
-            }
-        }.flowOn(Dispatchers.IO)
-    }
+    }.flowOn(Dispatchers.IO)
 
     suspend fun queryVideos(): List<VideoItem> = withContext(Dispatchers.IO) {
         val videos = mutableListOf<VideoItem>()
-        val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-        } else {
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-        }
+        val collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
 
         val projection = arrayOf(
             MediaStore.Video.Media._ID,
@@ -71,39 +56,38 @@ class MediaStoreVideoDataSource(private val context: Context) {
             context.contentResolver.query(
                 collection,
                 projection,
-                "${MediaStore.Video.Media.SIZE} > 0",
+                null,
                 null,
                 sortOrder
             )?.use { cursor ->
-                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-                val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.TITLE)
-                val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
-                val durCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
-                val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
-                val widthCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.WIDTH)
-                val heightCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
-                val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
-                val bucketIdCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_ID)
-                val bucketNameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
-                val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.MIME_TYPE)
+                val idCol = cursor.getColumnIndex(MediaStore.Video.Media._ID)
+                val titleCol = cursor.getColumnIndex(MediaStore.Video.Media.TITLE)
+                val nameCol = cursor.getColumnIndex(MediaStore.Video.Media.DISPLAY_NAME)
+                val durCol = cursor.getColumnIndex(MediaStore.Video.Media.DURATION)
+                val sizeCol = cursor.getColumnIndex(MediaStore.Video.Media.SIZE)
+                val widthCol = cursor.getColumnIndex(MediaStore.Video.Media.WIDTH)
+                val heightCol = cursor.getColumnIndex(MediaStore.Video.Media.HEIGHT)
+                val dateCol = cursor.getColumnIndex(MediaStore.Video.Media.DATE_ADDED)
+                val bucketIdCol = cursor.getColumnIndex(MediaStore.Video.Media.BUCKET_ID)
+                val bucketNameCol = cursor.getColumnIndex(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
+                val mimeCol = cursor.getColumnIndex(MediaStore.Video.Media.MIME_TYPE)
+
+                if (idCol < 0) return@use
 
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idCol)
-                    val uri: Uri = ContentUris.withAppendedId(
-                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                        id
-                    )
-                    val displayName = cursor.getString(nameCol) ?: "Video_$id"
-                    val rawTitle = cursor.getString(titleCol)
+                    val uri: Uri = ContentUris.withAppendedId(collection, id)
+                    val displayName = if (nameCol >= 0) cursor.getString(nameCol) ?: "Video_$id" else "Video_$id"
+                    val rawTitle = if (titleCol >= 0) cursor.getString(titleCol) else null
                     val title = if (!rawTitle.isNullOrBlank()) rawTitle else displayName.substringBeforeLast('.')
-                    val duration = cursor.getLong(durCol).coerceAtLeast(0L)
-                    val size = cursor.getLong(sizeCol).coerceAtLeast(0L)
-                    val width = cursor.getInt(widthCol).coerceAtLeast(0)
-                    val height = cursor.getInt(heightCol).coerceAtLeast(0)
-                    val dateAdded = cursor.getLong(dateCol).coerceAtLeast(0L)
-                    val folderId = cursor.getString(bucketIdCol) ?: "root"
-                    val folderName = cursor.getString(bucketNameCol) ?: "Internal Storage"
-                    val mimeType = cursor.getString(mimeCol) ?: "video/mp4"
+                    val duration = if (durCol >= 0) cursor.getLong(durCol).coerceAtLeast(0L) else 0L
+                    val size = if (sizeCol >= 0) cursor.getLong(sizeCol).coerceAtLeast(0L) else 0L
+                    val width = if (widthCol >= 0) cursor.getInt(widthCol).coerceAtLeast(0) else 0
+                    val height = if (heightCol >= 0) cursor.getInt(heightCol).coerceAtLeast(0) else 0
+                    val dateAdded = if (dateCol >= 0) cursor.getLong(dateCol).coerceAtLeast(0L) else 0L
+                    val folderId = if (bucketIdCol >= 0) cursor.getString(bucketIdCol) ?: "root" else "root"
+                    val folderName = if (bucketNameCol >= 0) cursor.getString(bucketNameCol) ?: "Internal Storage" else "Internal Storage"
+                    val mimeType = if (mimeCol >= 0) cursor.getString(mimeCol) ?: "video/mp4" else "video/mp4"
 
                     videos.add(
                         VideoItem(

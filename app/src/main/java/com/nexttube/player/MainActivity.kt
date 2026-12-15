@@ -85,6 +85,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        hasMediaPermission = checkMediaPermission()
+        if (hasMediaPermission) {
+            (application as NextTubeApplication).container.videoRepository.triggerRefresh()
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIncomingIntent(intent)

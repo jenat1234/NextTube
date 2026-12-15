@@ -82,6 +82,7 @@ class NextTubePlayerManager(
     val allowBackgroundPlayback = MutableStateFlow(true)
 
     private var speedBeforeHold2x: Float = 1.0f
+    private var autoPlayNextEnabled: Boolean = true
     private var progressJob: Job? = null
     private var sleepTimerJob: Job? = null
     private var queueItems: MutableList<VideoItem> = mutableListOf()
@@ -92,6 +93,7 @@ class NextTubePlayerManager(
         scope.launch {
             settingsDataStore.settingsFlow.collect { settings ->
                 allowBackgroundPlayback.value = settings.background.backgroundPlaybackEnabled
+                autoPlayNextEnabled = settings.playback.autoPlayNext
             }
         }
     }
@@ -138,6 +140,9 @@ class NextTubePlayerManager(
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && !autoPlayNextEnabled) {
+                    player.pause()
+                }
                 val idx = player.currentMediaItemIndex
                 val video = queueItems.getOrNull(idx)
                 _uiState.value = _uiState.value.copy(
@@ -235,13 +240,11 @@ class NextTubePlayerManager(
             }
             p.setPlaybackParameters(PlaybackParameters(initialSpeed, 1.0f))
 
-            val autoPlay = settings.playback.autoPlayNext
             p.repeatMode = when (_uiState.value.repeatMode) {
                 RepeatMode.OFF -> Player.REPEAT_MODE_OFF
                 RepeatMode.ONE -> Player.REPEAT_MODE_ONE
                 RepeatMode.ALL -> Player.REPEAT_MODE_ALL
             }
-            p.pauseAtEndOfMediaItems = !autoPlay
             p.playWhenReady = true
 
             _uiState.value = _uiState.value.copy(

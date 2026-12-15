@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
@@ -39,13 +38,11 @@ import com.nexttube.player.ui.screens.library.VideoCollectionDetailScreen
 import com.nexttube.player.ui.screens.player.PlayerScreen
 import com.nexttube.player.ui.screens.search.SearchScreen
 import com.nexttube.player.ui.screens.settings.SettingsScreen
-import com.nexttube.player.ui.screens.shorts.ShortsScreen
 import com.nexttube.player.ui.theme.NextTubeTheme
 import kotlinx.coroutines.launch
 
 private sealed class BottomNavItem(val route: String, val label: String, val icon: ImageVector) {
     data object Home : BottomNavItem("home", "Home", Icons.Default.Home)
-    data object Shorts : BottomNavItem("shorts", "Shorts", Icons.Default.PlayCircle)
     data object Library : BottomNavItem("library", "Library", Icons.Default.VideoLibrary)
     data object Settings : BottomNavItem("settings", "Settings", Icons.Default.Settings)
 }
@@ -84,7 +81,6 @@ fun NextTubeApp(
 
     val bottomItems = listOf(
         BottomNavItem.Home,
-        BottomNavItem.Shorts,
         BottomNavItem.Library,
         BottomNavItem.Settings
     )
@@ -134,6 +130,7 @@ fun NextTubeApp(
                             onRequestPermission = onRequestPermission,
                             onOpenFilePicker = onOpenFilePicker,
                             onOpenSearch = { navController.navigate("search") },
+                            onRefresh = { container.videoRepository.triggerRefresh() },
                             onPlayVideo = { list, idx ->
                                 container.playerManager.playVideoList(list, idx)
                                 navController.navigate("player")
@@ -143,19 +140,6 @@ fun NextTubeApp(
                             },
                             onAddToPlaylist = { v -> playlistPickerTarget = v },
                             onPlayNext = { v -> container.playerManager.playNextInQueue(v) }
-                        )
-                    }
-
-                    composable("shorts") {
-                        ShortsScreen(
-                            allVideos = allVideos,
-                            onToggleFavorite = { v ->
-                                scope.launch { container.videoRepository.toggleFavorite(v.uri.toString()) }
-                            },
-                            onOpenInFullPlayer = { list, idx ->
-                                container.playerManager.playVideoList(list, idx)
-                                navController.navigate("player")
-                            }
                         )
                     }
 

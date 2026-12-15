@@ -19,7 +19,10 @@ import com.nexttube.player.domain.model.VideoFolder
 import com.nexttube.player.domain.model.VideoItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 class VideoRepository(
@@ -32,12 +35,19 @@ class VideoRepository(
 ) {
     private val refreshTrigger = MutableStateFlow(0)
 
-    val allVideos: Flow<List<VideoItem>> = combine(
-        mediaStoreSource.observeDeviceVideos(),
-        historyDao.observeAllHistory(),
-        favoriteDao.observeFavoriteUris(),
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val deviceVideosFlow: Flow<List<VideoItem>> = combine(
+        mediaStoreSource.observeMediaStoreChanges(),
         refreshTrigger
-    ) { deviceVideos, historyList, favUris, _ ->
+    ) { _, _ -> Unit }.flatMapLatest {
+        flow { emit(mediaStoreSource.queryVideos()) }
+    }
+
+    val allVideos: Flow<List<VideoItem>> = combine(
+        deviceVideosFlow,
+        historyDao.observeAllHistory(),
+        favoriteDao.observeFavoriteUris()
+    ) { deviceVideos, historyList, favUris ->
         val historyMap = historyList.associateBy { it.videoUri }
         val favSet = favUris.toSet()
 
