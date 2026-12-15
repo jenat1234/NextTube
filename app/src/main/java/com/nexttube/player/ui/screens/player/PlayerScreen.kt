@@ -414,7 +414,7 @@ fun PlayerScreen(
             }
 
             // Hold-to-2x Pill
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = state.isHold2xActive,
                 enter = fadeIn(),
                 exit = fadeOut(),
@@ -493,7 +493,7 @@ fun PlayerScreen(
             }
 
             // YouTube-style Player Overlay Controls
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = controlsVisible && !isInPipMode,
                 enter = fadeIn(),
                 exit = fadeOut(),
