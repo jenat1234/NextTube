@@ -241,6 +241,7 @@ class NextTubePlayerManager(
                 RepeatMode.ONE -> Player.REPEAT_MODE_ONE
                 RepeatMode.ALL -> Player.REPEAT_MODE_ALL
             }
+            p.pauseAtEndOfMediaItems = !autoPlay
             p.playWhenReady = true
 
             _uiState.value = _uiState.value.copy(
