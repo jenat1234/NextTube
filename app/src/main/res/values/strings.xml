@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">NextTube</string>
+    <string name="notification_channel_name">NextTube Playback</string>
+    <string name="notification_channel_description">Media playback controls and background audio</string>
+</resources>

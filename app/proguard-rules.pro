@@ -1,0 +1,3 @@
+-keep class com.nexttube.player.data.local.db.** { *; }
+-keepclassmembers class * extends androidx.room.RoomDatabase { *; }
+-dontwarn androidx.media3.**

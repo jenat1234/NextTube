@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Original NextTube Prism-Play Emblem -->
+    <path
+        android:fillColor="#FF2D55"
+        android:pathData="M34,30 C34,26.5 37.8,24.3 40.8,26.1 L76.8,47.1 C79.7,48.8 79.7,53.2 76.8,54.9 L40.8,75.9 C37.8,77.7 34,75.5 34,72 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.92"
+        android:pathData="M43,39 L65,51 L43,63 Z" />
+    <path
+        android:fillColor="#FF5E3A"
+        android:pathData="M28,36 L31,36 L31,66 L28,66 Z" />
+</vector>
