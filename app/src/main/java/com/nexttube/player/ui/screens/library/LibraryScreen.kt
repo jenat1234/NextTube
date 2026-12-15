@@ -26,7 +26,11 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -62,6 +66,11 @@ import com.nexttube.player.util.Formatters
 @Composable
 fun LibraryScreen(
     allVideos: List<VideoItem>,
+    hasMediaPermission: Boolean,
+    onRequestPermission: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenFilePicker: () -> Unit,
+    onRefresh: () -> Unit,
     folders: List<VideoFolder>,
     playlists: List<Playlist>,
     sortOption: SortOption,
@@ -90,8 +99,17 @@ fun LibraryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Library", fontWeight = FontWeight.Bold) },
+                title = { Text("NextTube", fontWeight = FontWeight.ExtraBold) },
                 actions = {
+                    IconButton(onClick = onRefresh) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                    }
+                    IconButton(onClick = onOpenFilePicker) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = "Open file")
+                    }
+                    IconButton(onClick = onOpenSearch) {
+                        Icon(Icons.Default.Search, contentDescription = "Search")
+                    }
                     if (selectedTab == 0) {
                         IconButton(onClick = { onChangeSort(sortOption, !sortAscending) }) {
                             Icon(
@@ -158,12 +176,24 @@ fun LibraryScreen(
                         }
                     }
 
-                    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-                        itemsIndexed(allVideos, key = { _, v -> v.id }) { idx, video ->
-                            VideoCompactRow(
-                                video = video,
-                                onClick = { onPlayVideos(allVideos, idx) }
-                            )
+                    if (!hasMediaPermission && allVideos.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Allow Video Access", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text("Grant storage permission to show all videos on your phone.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(onClick = onRequestPermission) { Text("Allow Access") }
+                            }
+                        }
+                    } else {
+                        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                            itemsIndexed(allVideos, key = { _, v -> v.id }) { idx, video ->
+                                VideoCompactRow(
+                                    video = video,
+                                    onClick = { onPlayVideos(allVideos, idx) }
+                                )
+                            }
                         }
                     }
                 }

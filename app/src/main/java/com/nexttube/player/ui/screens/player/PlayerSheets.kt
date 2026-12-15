@@ -16,7 +16,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -446,6 +457,116 @@ fun QueueSheet(
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlayerSettingsMenuSheet(
+    qualityLabel: String,
+    speedLabel: String,
+    captionLabel: String,
+    isAudioOnly: Boolean,
+    onQualityClick: () -> Unit,
+    onSpeedClick: () -> Unit,
+    onCaptionsClick: () -> Unit,
+    onLockScreenClick: () -> Unit,
+    onToggleAudioOnly: () -> Unit,
+    onMoreClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Tune, contentDescription = null) },
+                headlineContent = { Text("Quality") },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(qualityLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.clickable { onQualityClick() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null) },
+                headlineContent = { Text("Playback speed") },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(speedLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.clickable { onSpeedClick() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.ClosedCaption, contentDescription = null) },
+                headlineContent = { Text("Captions") },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(captionLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.clickable { onCaptionsClick() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Lock, contentDescription = null) },
+                headlineContent = { Text("Lock screen") },
+                modifier = Modifier.clickable { onLockScreenClick() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Headphones, contentDescription = null) },
+                headlineContent = { Text("Audio-only mode") },
+                supportingContent = { Text(if (isAudioOnly) "Active (screen-off ready)" else "Play audio in background") },
+                trailingContent = {
+                    Switch(checked = isAudioOnly, onCheckedChange = { onToggleAudioOnly() })
+                },
+                modifier = Modifier.clickable { onToggleAudioOnly() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Settings, contentDescription = null) },
+                headlineContent = { Text("More") },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                modifier = Modifier.clickable { onMoreClick() }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MorePlayerOptionsSheet(
+    onAspectRatio: () -> Unit,
+    onEqualizer: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onQueue: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+            ListItem(
+                leadingContent = { Icon(Icons.Default.AspectRatio, contentDescription = null) },
+                headlineContent = { Text("Aspect ratio & zoom") },
+                modifier = Modifier.clickable { onAspectRatio() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Equalizer, contentDescription = null) },
+                headlineContent = { Text("Equalizer & bass boost") },
+                modifier = Modifier.clickable { onEqualizer() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.Timer, contentDescription = null) },
+                headlineContent = { Text("Sleep timer") },
+                modifier = Modifier.clickable { onSleepTimer() }
+            )
+            ListItem(
+                leadingContent = { Icon(Icons.Default.QueueMusic, contentDescription = null) },
+                headlineContent = { Text("Playback queue") },
+                modifier = Modifier.clickable { onQueue() }
+            )
         }
     }
 }

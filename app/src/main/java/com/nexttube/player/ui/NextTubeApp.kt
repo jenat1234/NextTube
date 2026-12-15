@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
@@ -28,9 +27,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.nexttube.player.AppContainer
+import com.nexttube.player.domain.model.AppSettings
 import com.nexttube.player.domain.model.SortOption
 import com.nexttube.player.domain.model.VideoItem
-import com.nexttube.player.ui.screens.home.HomeScreen
 import com.nexttube.player.ui.screens.library.LibraryScreen
 import com.nexttube.player.ui.screens.library.PlaylistNameDialog
 import com.nexttube.player.ui.screens.library.PlaylistPickerSheet
@@ -42,7 +41,6 @@ import com.nexttube.player.ui.theme.NextTubeTheme
 import kotlinx.coroutines.launch
 
 private sealed class BottomNavItem(val route: String, val label: String, val icon: ImageVector) {
-    data object Home : BottomNavItem("home", "Home", Icons.Default.Home)
     data object Library : BottomNavItem("library", "Library", Icons.Default.VideoLibrary)
     data object Settings : BottomNavItem("settings", "Settings", Icons.Default.Settings)
 }
@@ -59,7 +57,7 @@ fun NextTubeApp(
     onPickExternalSubtitle: () -> Unit,
     onEnterPip: () -> Unit
 ) {
-    val settings by container.settingsDataStore.settingsFlow.collectAsState(initial = com.nexttube.player.domain.model.AppSettings())
+    val settings by container.settingsDataStore.settingsFlow.collectAsState(initial = AppSettings())
     val allVideosRaw by container.videoRepository.allVideos.collectAsState(initial = emptyList())
     val folders by container.videoRepository.folders.collectAsState(initial = emptyList())
     val playlists by container.videoRepository.playlists.collectAsState(initial = emptyList())
@@ -80,7 +78,6 @@ fun NextTubeApp(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val bottomItems = listOf(
-        BottomNavItem.Home,
         BottomNavItem.Library,
         BottomNavItem.Settings
     )
@@ -108,7 +105,7 @@ fun NextTubeApp(
                                 selected = currentRoute == item.route,
                                 onClick = {
                                     navController.navigate(item.route) {
-                                        popUpTo("home") { saveState = true }
+                                        popUpTo("library") { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true
                                     }
@@ -122,30 +119,15 @@ fun NextTubeApp(
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                NavHost(navController = navController, startDestination = "home") {
-                    composable("home") {
-                        HomeScreen(
-                            allVideos = allVideos,
-                            hasMediaPermission = hasMediaPermission,
-                            onRequestPermission = onRequestPermission,
-                            onOpenFilePicker = onOpenFilePicker,
-                            onOpenSearch = { navController.navigate("search") },
-                            onRefresh = { container.videoRepository.triggerRefresh() },
-                            onPlayVideo = { list, idx ->
-                                container.playerManager.playVideoList(list, idx)
-                                navController.navigate("player")
-                            },
-                            onToggleFavorite = { v ->
-                                scope.launch { container.videoRepository.toggleFavorite(v.uri.toString()) }
-                            },
-                            onAddToPlaylist = { v -> playlistPickerTarget = v },
-                            onPlayNext = { v -> container.playerManager.playNextInQueue(v) }
-                        )
-                    }
-
+                NavHost(navController = navController, startDestination = "library") {
                     composable("library") {
                         LibraryScreen(
                             allVideos = allVideos,
+                            hasMediaPermission = hasMediaPermission,
+                            onRequestPermission = onRequestPermission,
+                            onOpenSearch = { navController.navigate("search") },
+                            onOpenFilePicker = onOpenFilePicker,
+                            onRefresh = { container.videoRepository.triggerRefresh() },
                             folders = folders,
                             playlists = playlists,
                             sortOption = sortOption,
@@ -267,6 +249,10 @@ fun NextTubeApp(
                             isInPipMode = isInPipMode,
                             onEnterPip = onEnterPip,
                             onPickExternalSubtitle = onPickExternalSubtitle,
+                            onToggleFavorite = { v ->
+                                scope.launch { container.videoRepository.toggleFavorite(v.uri.toString()) }
+                            },
+                            onAddToPlaylist = { v -> playlistPickerTarget = v },
                             onBack = { navController.popBackStack() }
                         )
                     }
